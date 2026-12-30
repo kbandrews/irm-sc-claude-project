@@ -4,7 +4,7 @@
   "pulled": "2026-12-30",
   "publications": {
     "governance-risk-compliance": {
-      "hash": "ea2da2700e0bf98289637c26b0aef05a952d262e5230a54252a05bc30ac811f0",
+      "hash": "88c10b18511d885845d7efe628f4df53c0579168993127a6f46c9192f17eee89",
       "topics": [
         "r_WhatIsGRC.md",
         "grc-and-store.md",
@@ -2520,10 +2520,10 @@
       "files": [
         "servicenow-docs-governance-risk-compliance.md"
       ],
-      "bytes": 8702772
+      "bytes": 8524357
     },
     "intelligent-experiences": {
-      "hash": "76753648db434f6963c981801021e41f92c35a2a3d24f72754a01ba76eeb8b5f",
+      "hash": "4930aee2e2d55ca85fef2cb708bfdb01489d622eb1e77b41c7ee02ace1c0ff9c",
       "topics": [
         "ai-products.md",
         "ai-native-sku-overview.md",
@@ -4787,7 +4787,7 @@
       "files": [
         "servicenow-docs-intelligent-experiences.md"
       ],
-      "bytes": 7597531
+      "bytes": 7450711
     }
   }
 }

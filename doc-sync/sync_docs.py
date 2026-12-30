@@ -68,9 +68,11 @@ def ordered_topics(pub_dir, publication, exclude):
     ordered, seen = [], set()
     index = pub_dir / "index.md"
     if index.exists():
-        marker = f"/markdown/{publication}/"
+        # Links appear as .../markdown/<publication>/x.md or .../markdown/<branch>/<publication>/x.md
+        marker = re.compile(rf"/markdown/(?:[^/]+/)?{re.escape(publication)}/(.+)$")
         for target in LINK_RE.findall(index.read_text(encoding="utf-8", errors="replace")):
-            rel = target.split(marker, 1)[1] if marker in target else target.lstrip("./")
+            m = marker.search(target)
+            rel = m.group(1) if m else target.lstrip("./")
             if rel in all_set and rel not in seen:
                 ordered.append(rel)
                 seen.add(rel)
@@ -83,6 +85,7 @@ def ordered_topics(pub_dir, publication, exclude):
 FRONTMATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.S)
 TITLE_RE = re.compile(r"^title:\s*['\"]?(.*?)['\"]?\s*$", re.M)
 IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+OMITTED_RE = re.compile(r"\\?\[Omitted (?:image|video)[^\]]*\\?\]\s*(?:Alt text:\s*)?", re.I)
 LINK_TEXT_RE = re.compile(r"(?<!!)\[([^\]]+)\]\([^)]*\)")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 BR_RE = re.compile(r"<br\s*/?>", re.I)
@@ -119,6 +122,7 @@ def clean(raw, cfg):
         raw = raw[m.end():]
     text = COMMENT_RE.sub("", raw)
     text = IMAGE_RE.sub("", text)
+    text = OMITTED_RE.sub("", text)
     text = LINK_TEXT_RE.sub(r"\1", text)
     text = BR_RE.sub(" ", text)
     text = drop_sections(text, cfg.get("drop_section_headings", []))
