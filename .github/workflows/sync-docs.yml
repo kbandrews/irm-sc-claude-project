@@ -1,0 +1,57 @@
+name: Sync ServiceNow docs
+
+# Weekly check of ServiceNow's GitHub docs. When the docs change, the rebuilt
+# files are attached to the run as an artifact and an issue is opened telling
+# the maintainer to replace the files in the Claude project.
+on:
+  schedule:
+    - cron: "0 13 * * 1"   # Mondays 13:00 UTC
+  workflow_dispatch:        # run manually from the Actions tab
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build doc files
+        id: sync
+        run: python doc-sync/sync_docs.py
+
+      - name: Upload rebuilt doc files
+        if: steps.sync.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: servicenow-docs-${{ github.run_number }}
+          path: doc-sync/output/*.md
+          retention-days: 60
+
+      - name: Record what was pulled
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          git config user.name "docs-sync-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add doc-sync/state/
+          git commit -m "docs sync: run ${{ github.run_number }}"
+          git push
+
+      - name: Notify maintainer
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            cat doc-sync/state/CHANGES.md
+            echo
+            echo "Download the files from the **servicenow-docs-${{ github.run_number }}** artifact:"
+            echo "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > issue.md
+          gh issue create --title "Refresh project docs — run ${{ github.run_number }}" --body-file issue.md

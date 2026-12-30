@@ -1,0 +1,11 @@
+{
+  "branch": "australia",
+  "publications": [
+    "governance-risk-compliance",
+    "intelligent-experiences"
+  ],
+  "file_prefix": "servicenow-docs",
+  "max_file_mb": 10,
+  "exclude_files": ["index.md"],
+  "drop_section_headings": ["Related topics", "Related content", "Parent topic"]
+}

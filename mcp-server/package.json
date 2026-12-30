@@ -1,0 +1,17 @@
+{
+  "name": "servicenow-claude-mcp",
+  "version": "1.0.0",
+  "description": "MCP server bridging Claude Desktop to ServiceNow instances for IRM SC demo and config work",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "axios": "^1.7.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

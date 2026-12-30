@@ -1,0 +1,20 @@
+# Changelog
+
+## 2026-12-30 — Handoff package
+
+- Packaged for a new maintainer as a self-contained shared project. No skills or plugins required.
+- Project instructions rewritten.
+  - Knowledge hierarchy now uses the project's doc files, then the live GitHub fetch chain. Skill references removed.
+  - Added a personal-context section, MCP and demo-data triggers, and the RFP fabrication pre-flight.
+- Index rewritten for the new file set. Personal profiles moved to profile preferences only.
+- Skill files converted to project files:
+  - `rfp-response-workflow.md` (was `SKILL.md`)
+  - `docs-fetch-reference.md` (was `sn-github-docs-router-SKILL.md`)
+  - `demo-data-build-guide.md` (was `Demo_Data-Entity-Risks-Controls_Skill.md`)
+- Narrative 04 genericized to a health plan scenario (`narrative-04-health-plan-connected-platform.md`).
+- Personal and instance references removed from narrative-00, narrative-06 and the MCP setup guide.
+- Added `platform-gotchas.md`.
+- Added the `snc_basic_auth_api_access` check to the MCP 401 troubleshooting.
+- Applied the pending MCP callout to `user-profile-template.md`. Removed the option to upload profiles as project files.
+- Added `doc-sync/` and a weekly GitHub Action, replacing the PDF → .txt process.
+- Removed account-specific narratives and analyses.
