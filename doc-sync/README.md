@@ -8,7 +8,7 @@ python doc-sync/sync_docs.py --force    # rebuild even if nothing changed
 python doc-sync/sync_docs.py --source-dir /path/to/ServiceNowDocs   # use a local checkout
 ```
 
-- Output: `output/servicenow-docs-<publication>.md` — upload these to the Claude project.
+- Output: `output/servicenow-docs-<publication>.md`, plus `output/servicenow-docs-not-loaded.md` when any filter leaves topics out — upload all of them to the Claude project.
 - State: `state/manifest.json` (what was last pulled) and `state/CHANGES.md` (what changed). Commit `state/`. Don't commit `output/`.
 - Config: `docs-sync-config.json` — branch, publications, size cap, boilerplate headings to drop, per-publication filters.
 
@@ -35,6 +35,7 @@ python doc-sync/sync_docs.py --source-dir /path/to/ServiceNowDocs   # use a loca
 - To match a breadcrumb element anywhere, you need two rules: `Reference, *` for the innermost position and `*, Reference, *` for any other. A section title can contain commas, as in `Governance, Risk, and Compliance`, so write it out in full.
 - A misspelled key or a publication not in `publications` stops the run with an error.
 - A filtered file says in its header how many of the publication's topics it holds. The `Source:` line under each topic gives its path, which is what `glob` matches.
+- Every topic a filter leaves out is listed in `servicenow-docs-not-loaded.md` as `- <title> — <publication>/<path>`, grouped under its breadcrumb. Claude fetches those live from `https://raw.githubusercontent.com/ServiceNow/ServiceNowDocs/<branch>/markdown/<publication>/<path>`. The manifest records the index under `not_loaded`, and a change to it counts as a change.
 
 To try a pattern before running a sync, look at a topic's frontmatter in `.cache/ServiceNowDocs/markdown/<publication>/`.
 

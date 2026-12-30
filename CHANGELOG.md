@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-30 — Automatic live fetch for docs not loaded
+
+- The GRC doc file also drops its Configure sections and Classic UI / Classic workspace topics, to fit the project's knowledge capacity: 1869 of 2510 topics, about 6.5 MB.
+- `doc-sync` now writes `servicenow-docs-not-loaded.md`, a title → path index of all 2484 topics the filters leave out (about 330 KB).
+- The project instructions, `docs-fetch-reference.md` and the index have a coverage map and rules to fetch live automatically:
+  - for Configure / install steps, Classic UI, table / role / property names, integrations and non-AICT Now Assist topics;
+  - for anything in the not-loaded index or not clearly answered by the project files;
+  - and before ever calling a feature undocumented.
+  - The fast path fetches the raw URL straight from the index, with search as the fallback. Answers say whether they came from a project file or a live fetch.
+- `rfp-response-workflow.md` says to fetch integrations, Configure steps and reference topics live before rating.
+- Moved the product-naming note in the instructions out of the middle of the solution-area list.
+
 ## 2026-12-30 — Doc sync filters
 
 - `doc-sync` has per-publication `include` / `exclude` filters that match on path glob, `product:` or `breadcrumb:`. A publication without a filter gets every topic.

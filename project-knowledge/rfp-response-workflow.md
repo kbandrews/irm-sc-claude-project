@@ -52,7 +52,7 @@ Before rating any question:
    - "in real time" / "automatically" → check whether platform behavior is truly real-time or scheduled
    - "integrated with [specific system]" → likely Config or Customization depending on whether a connector exists
    - "validated" / "21 CFR Part 11 compliant" / "GxP" → requires specific evidence, not just a rating
-3. **Map the question to the correct product module** — search the product documentation files in project knowledge (names begin with `servicenow-`) first, then the live GitHub docs fetch chain (`docs-fetch-reference.md`) for anything not found or possibly newer than the files' pull date
+3. **Map the question to the correct product module** — search the product documentation files in project knowledge (names begin with `servicenow-docs-`) first, then the live GitHub docs fetch chain (`docs-fetch-reference.md`) for anything not found or possibly newer than the files' pull date. Integrations, Configure steps and table / role / property reference are not in the project files: fetch them live (fast path: `servicenow-docs-not-loaded.md`) before rating
 4. **Flag questions that require verification** before responding — see Verification Flag Protocol below.
 
 ---
@@ -197,4 +197,4 @@ Load these when needed — do not load all by default:
 | `common-rfp-questions.md` | When you want pre-built responses for frequently asked IRM questions |
 | `rating-edge-cases.md` | When a question is ambiguous and you need precedent for the right rating |
 
-For feature-level accuracy, verify against the product documentation files in project knowledge (names begin with `servicenow-`), then the live GitHub docs fetch chain.
+For feature-level accuracy, verify against the product documentation files in project knowledge (names begin with `servicenow-docs-`), then the live GitHub docs fetch chain. Never rate a capability "Not Supported" because the project files lack it: fetch live first.

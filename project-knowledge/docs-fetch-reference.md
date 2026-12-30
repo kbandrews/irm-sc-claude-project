@@ -33,18 +33,67 @@ Raw URL fetches return clean markdown only — 2000 tokens is usually plenty.
 
 ---
 
-## When to Use the Live Fetch Chain
+## What the Project Docs Cover
 
-**Check the product documentation files in project knowledge first** (names begin with `servicenow-`; each states its pull date at the top).
+The product documentation files are a **subset** of the official docs:
 
-**Use the GitHub fetch chain when:**
-- The project docs don't have the specific answer (coverage gap)
-- The answer may have changed since the project docs' pull date (patch releases, new features)
-- Topic is: platform administration, system properties, plugins, roles/ACLs,
-  REST API, scripting APIs, application development, HCLS industry, release
-  notes, GRC installation/entitlement, or any other publication area not loaded in the project
+| Project file | Loaded | Not loaded (fetch live) |
+|---|---|---|
+| `servicenow-docs-governance-risk-compliance.md` | GRC / IRM overviews, concepts, setup and day-to-day use | Configure sections, Classic UI and Classic workspace topics, Reference topics (tables, fields, roles, properties), integrations, "installed with" lists |
+| `servicenow-docs-intelligent-experiences.md` | AI Control Tower (including AI Gateway), GRC AI agents, landing pages | All other Now Assist and AI platform topics, and the legacy `ai-control-tower/` folder |
+| `servicenow-docs-not-loaded.md` | Title → path index of every topic in the two publications above that is not loaded | — |
+| *(none)* | — | Every other publication (see the routing table below) |
 
-> Requires web search to be enabled in your Claude settings.
+---
+
+## When to Fetch Live — Automatically
+
+**Check the product documentation files first.** Then fetch live, without
+asking the user, whenever any of these is true:
+
+- The question is about configuring, installing or setting up a feature;
+  Classic UI or Classic workspaces; table, field, role or property names; or
+  an integration
+- The question is about Now Assist or AI features other than AI Control
+  Tower, or about any publication that is not loaded (platform
+  administration, system properties, plugins, ACLs, REST and scripting APIs,
+  Flow Designer, Platform Analytics, Virtual Agent, HCLS, release notes)
+- The topic appears in `servicenow-docs-not-loaded.md`
+- The project docs do not clearly and completely answer the question
+- The user wants the latest information, or the answer may have changed since
+  the pull date
+
+Never tell the user a feature is undocumented, unsupported or unknown until a
+live fetch has been tried. For step-by-step answers, fetch every topic the
+steps need. Always say whether an answer came from a project file (with its
+pull date) or a live fetch (with the topic path).
+
+> Requires web search / fetch to be enabled in your Claude settings. If it is
+> off, say so, answer only what the project docs support, and give the user
+> the raw URL(s) to open.
+
+---
+
+## Fast Path — Fetch Straight From the Not-Loaded Index
+
+Use this first for any GRC or Intelligent Experiences topic that is not in the
+project docs. It needs no search and avoids the large publication indexes,
+which can be cut off by the fetch token limit.
+
+1. Search `servicenow-docs-not-loaded.md` for the topic title or keywords.
+   Each line is `- <title> — <path>`. The `### In:` heading above it shows the
+   topic's breadcrumb (innermost first).
+2. Fetch the raw URL:
+   ```
+   web_fetch:
+     url: https://raw.githubusercontent.com/ServiceNow/ServiceNowDocs/australia/markdown/<path>
+     text_content_token_limit: 2000
+   ```
+3. If a topic's content links to further steps, fetch those too.
+
+If the fetch tool will not open the URL (some sessions only allow URLs that
+have already appeared in search results), run Step 1 of the standard pattern
+below with the topic title, then fetch the raw URL it surfaces.
 
 ---
 
@@ -165,6 +214,8 @@ https://raw.githubusercontent.com/ServiceNow/ServiceNowDocs/australia/markdown/[
 
 ## Skip Steps When You Already Have the URL
 
+- The topic is in `servicenow-docs-not-loaded.md`: build the raw URL from its
+  path and go straight to Step 3 (see Fast Path above).
 - After Step 1 surfaces a specific topic blob URL: convert to raw URL by
   swapping `github.com/ServiceNow/ServiceNowDocs/blob/australia/` →
   `raw.githubusercontent.com/ServiceNow/ServiceNowDocs/australia/` and skip
@@ -192,7 +243,8 @@ https://raw.githubusercontent.com/ServiceNow/ServiceNowDocs/australia/markdown/[
 The live fetch chain sits at **step 2** in the knowledge hierarchy:
 
 1. Project knowledge files (ground truth — narratives, licensing notes, config facts, and the product documentation files)
-2. **Live GitHub fetch chain** — gaps, freshness, platform/admin/API topics
+2. **Live GitHub fetch chain** — automatic for anything not loaded (see
+   "When to Fetch Live"), gaps, freshness, platform/admin/API topics
 3. SSC internal retrieval (competitive intel, customer stories), if connected
 4. Live web search (last resort for anything not in 1–3)
 
@@ -203,6 +255,9 @@ The live fetch chain sits at **step 2** in the knowledge hierarchy:
 
 ## Changelog
 
+- **2026-12-30**: The product documentation files are now a filtered subset.
+  Added the coverage map, automatic fetch triggers, and the fast path through
+  `servicenow-docs-not-loaded.md`.
 - **2026-05-14**: Confirmed end-to-end fetch chain works as ServiceNow designed
   it. Earlier confusion about blob URLs returning "only HTML" was a token-limit
   artifact — the file content sits below GitHub's nav HTML and requires 5000+

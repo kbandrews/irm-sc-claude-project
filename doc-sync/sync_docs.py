@@ -197,10 +197,12 @@ def build_publication(repo, publication, cfg, commit, pulled):
                          f"(check the name and branch '{cfg['branch']}')")
     available = ordered_topics(pub_dir, publication, set(cfg.get("exclude_files", [])))
     spec = cfg.get("filters", {}).get(publication)
-    topics, bodies = [], []
+    topics, bodies, omitted = [], [], []
     for rel in available:
         raw = (pub_dir / rel).read_text(encoding="utf-8", errors="replace")
-        if spec and not keep_topic(spec, rel, frontmatter_fields(raw)):
+        fields = frontmatter_fields(raw)
+        if spec and not keep_topic(spec, rel, fields):
+            omitted.append((rel, topic_title(raw, rel), fields.get("breadcrumb", "")))
             continue
         topics.append(rel)
         body = clean(raw, cfg)
@@ -210,8 +212,10 @@ def build_publication(repo, publication, cfg, commit, pulled):
 
     subset_note = ""
     if len(topics) < len(available):
+        nl_file = f"{cfg.get('file_prefix', 'servicenow-docs')}-not-loaded.md"
         subset_note = (f"This file is a filtered subset: {len(topics)} of {len(available)} topics in the "
-                       f"publication. Topics not in this file are reachable through the live GitHub fetch chain.\n")
+                       f"publication. The other topics are listed with their paths in {nl_file}: "
+                       f"fetch them live from GitHub rather than answering without them.\n")
     header = (f"# ServiceNow product documentation — {publication} ({cfg['branch']})\n\n"
               f"Pulled {pulled} from github.com/ServiceNow/ServiceNowDocs, "
               f"branch {cfg['branch']}, commit {commit[:12]}. {len(bodies)} topics.\n"
@@ -238,7 +242,57 @@ def build_publication(repo, publication, cfg, commit, pulled):
         name = f"{base}.md" if len(parts) == 1 else f"{base}-part{i}.md"
         part_note = "" if len(parts) == 1 else f"\nPart {i} of {len(parts)}.\n"
         files.append((name, header + part_note + "\n---\n\n" + "".join(chunk)))
-    return {"hash": content_hash, "topics": topics, "available": len(available), "files": files}
+    return {"hash": content_hash, "topics": topics, "available": len(available), "files": files,
+            "omitted": omitted}
+
+
+def topic_title(raw, rel):
+    m = FRONTMATTER_RE.match(raw)
+    t = TITLE_RE.search(m.group(1)) if m else None
+    return t.group(1).strip() if t and t.group(1).strip() else Path(rel).stem
+
+
+def build_not_loaded(results, cfg, commit, pulled):
+    """Lookup index of every topic the filters left out, so Claude can fetch it
+    straight from GitHub by path. Returns (hash, count, content) or None."""
+    raw_base = f"https://raw.githubusercontent.com/ServiceNow/ServiceNowDocs/{cfg['branch']}/markdown/"
+    sections, count = [], 0
+    for pub, result in results.items():
+        if not result["omitted"]:
+            continue
+        count += len(result["omitted"])
+        # Drop the breadcrumb tail every topic shares (the publication root) and
+        # list each breadcrumb once, in first-seen (index) order.
+        crumbs = [bc for _, _, bc in result["omitted"] if bc]
+        tail = os.path.commonprefix([c[::-1] for c in crumbs])[::-1] if crumbs else ""
+        if not all(c == tail or c.endswith(", " + tail) for c in crumbs):
+            tail = tail.split(", ", 1)[1] if ", " in tail else ""
+        groups = {}
+        for rel, title, bc in result["omitted"]:
+            short = bc[:-len(tail)].rstrip(", ") if tail and bc.endswith(tail) else bc
+            groups.setdefault(short or "(top level)", []).append(f"- {title.replace(chr(92), '')} — {pub}/{rel}")
+        lines = [f"## {pub}: {len(result['omitted'])} of {result['available']} topics not loaded\n",
+                 f"Fetch any topic below as {raw_base}<path>"
+                 + (f"\nBreadcrumbs below are innermost first and all sit under: {tail}" if tail else "") + "\n"]
+        for short, items in groups.items():
+            lines.append(f"\n### In: {short.replace(chr(92), '')}\n")
+            lines.extend(items)
+        sections.append("\n".join(lines))
+    if not sections:
+        return None
+    body = "\n\n".join(sections) + "\n"
+    example = next(f"{p}/{r['omitted'][0][0]}" for p, r in results.items() if r["omitted"])
+    header = (f"# ServiceNow docs NOT loaded in this project — fetch index ({cfg['branch']})\n\n"
+              f"Pulled {pulled} from github.com/ServiceNow/ServiceNowDocs, branch {cfg['branch']}, "
+              f"commit {commit[:12]}.\n"
+              f"These {count} topics exist in the official docs but are NOT in the project's "
+              f"servicenow-docs-*.md files. Do not answer them from memory. Fetch the topic live:\n\n"
+              f"    {raw_base}<path>\n\n"
+              f"where <path> is the text after the dash, for example {raw_base}{example}\n\n"
+              f"Publications not listed here are not loaded at all: use the routing table in "
+              f"docs-fetch-reference.md.\n"
+              f"Generated by doc-sync/sync_docs.py — do not edit by hand.\n\n---\n\n")
+    return hashlib.sha256(body.encode()).hexdigest(), count, header + body
 
 
 # ---------------------------------------------------------------- main
@@ -271,9 +325,10 @@ def main():
 
     manifest = {"branch": cfg["branch"], "commit": commit, "pulled": pulled, "publications": {}}
     report, changed_any = [], False
+    results = {}
 
     for pub in pubs:
-        result = build_publication(repo, pub, cfg, commit, pulled)
+        result = results[pub] = build_publication(repo, pub, cfg, commit, pulled)
         prev = prev_pubs.get(pub, {})
         changed = branch_changed or prev.get("hash") != result["hash"]
         changed_any |= changed
@@ -309,6 +364,29 @@ def main():
         changed_any = True
         report.append(f"## {gone}\n\nRemoved from config — delete its file(s) from the Claude project.\n")
 
+    # Fetch index of filtered-out topics.
+    nl_name = f"{cfg.get('file_prefix', 'servicenow-docs')}-not-loaded.md"
+    nl = build_not_loaded(results, cfg, commit, pulled)
+    prev_nl = previous.get("not_loaded") or {}
+    if nl:
+        nl_hash, nl_count, nl_content = nl
+        manifest["not_loaded"] = {"file": nl_name, "hash": nl_hash, "topics": nl_count,
+                                  "bytes": len(nl_content.encode())}
+        nl_changed = branch_changed or prev_nl.get("hash") != nl_hash
+        if nl_changed or args.force:
+            (out / nl_name).write_text(nl_content, encoding="utf-8")
+        if nl_changed:
+            changed_any = True
+            report.append(f"## Not-loaded fetch index\n\nFile: {nl_name} ({nl_count} topics, "
+                          f"{len(nl_content.encode())/1024:.0f} KB)\n")
+    else:
+        if (out / nl_name).exists():
+            (out / nl_name).unlink()
+        if prev_nl:
+            changed_any = True
+            report.append(f"## Not-loaded fetch index\n\nNo filtered topics any more — delete "
+                          f"{prev_nl.get('file', nl_name)} from the Claude project.\n")
+
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     if changed_any:
         intro = (f"# ServiceNow docs changed — refresh project knowledge\n\n"
@@ -322,6 +400,9 @@ def main():
     print(("CHANGED" if changed_any else "NO CHANGES") + f" — commit {commit[:12]}")
     for pub, info in manifest["publications"].items():
         print(f"  {pub}: {len(info['topics'])} of {info['available_topics']} topics, {info['bytes']/1024/1024:.1f} MB -> {', '.join(info['files'])}")
+    if "not_loaded" in manifest:
+        info = manifest["not_loaded"]
+        print(f"  not loaded: {info['topics']} topics indexed, {info['bytes']/1024:.0f} KB -> {info['file']}")
 
     gh_out = os.environ.get("GITHUB_OUTPUT")
     if gh_out:

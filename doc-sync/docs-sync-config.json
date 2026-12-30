@@ -16,7 +16,13 @@
         {"breadcrumb": "Integrate, *"},
         {"breadcrumb": "*, Integrate, *"},
         {"glob": "*installed*"},
-        {"glob": "*tables-*"}
+        {"glob": "*tables-*"},
+        {"breadcrumb": "Configure, *"},
+        {"breadcrumb": "*, Configure, *"},
+        {"glob": "*classic*"},
+        {"glob": "*Classic*"},
+        {"breadcrumb": "*classic*"},
+        {"breadcrumb": "*Classic*"}
       ]
     },
     "intelligent-experiences": {

@@ -47,7 +47,7 @@ The product doc files (names start with `servicenow-`) come from ServiceNow's LL
    - attaches the rebuilt files to the run as an artifact (kept 60 days)
    - commits `doc-sync/state/manifest.json` so the next run knows what it last pulled
    - opens an issue listing which files changed and which topics were added or removed
-4. When you get the issue: download the artifact, replace the matching `servicenow-docs-*` files in the Claude project, close the issue.
+4. When you get the issue: download the artifact, replace the matching `servicenow-docs-*` files (including `servicenow-docs-not-loaded.md`) in the Claude project, close the issue.
 
 When nothing has changed, the workflow does nothing. Uploading to the Claude project is the one manual step — there's no supported way to push files into a project automatically.
 
@@ -69,10 +69,16 @@ Settings live in `doc-sync/docs-sync-config.json`.
 - **File size** — `max_file_mb` splits a publication into `-part1`, `-part2`, … files on topic boundaries. Lower it if the project rejects a file.
 - **Boilerplate** — `drop_section_headings` removes whole sections by heading. After the first run, skim an output file. If you see repeated navigation or "related" sections, add their headings here.
 - **Which topics** — `filters` keeps the doc files within the project's knowledge capacity. Unfiltered, the two publications come to about 15 MB. Each publication can have an `include` list and an `exclude` list of rules. A rule matches on the topic's path (`glob`), its `product:` field, or its `breadcrumb:` field. A publication with no filter entry gets every topic. Rule syntax is in `doc-sync/README.md`. The current filters:
-  - `governance-risk-compliance`: every product, minus the Reference sections (table, role and property lists), Integrate sections (third-party integrations) and "installed with" / table-list topics. 2343 of 2510 topics, about 7.4 MB.
+  - `governance-risk-compliance`: every product, minus the Configure sections, Classic UI / Classic workspace topics, Reference sections (table, role and property lists), Integrate sections (third-party integrations) and "installed with" / table-list topics. 1869 of 2510 topics, about 6.5 MB.
   - `intelligent-experiences`: only the current Super Intelligence Control Tower section (including AI Gateway and every `aict-*` topic), the GRC AI agents, and the publication's landing and overview pages. 415 of 2258 topics, about 1.3 MB. The legacy `ai-control-tower/` folder is left out; its breadcrumb is "Super Intelligence Control Tower (legacy)".
 
-  Everything filtered out is still reachable through the live fetch chain. After changing a filter, run `python doc-sync/sync_docs.py --force` and check the topic counts and sizes it prints.
+  When any topic is filtered out, the sync also writes `servicenow-docs-not-loaded.md`: the title and path of every left-out topic (2484 topics, about 330 KB). Upload it with the doc files. The project instructions tell Claude to fetch those topics live from GitHub automatically, using the path to build the raw URL, so the filters cut size without cutting what Claude can answer. If you remove every filter, the sync deletes the file and the change report tells you to remove it from the project.
+
+  **Capacity:** at 1.37 MB, the Intelligent Experiences file used about 15% of the project's knowledge capacity, which puts the capacity at roughly 9 MB. The three doc files plus the other project files come to about 8.5 MB, roughly 93%. Before loosening a filter, check the new total still fits.
+
+  After changing a filter, run `python doc-sync/sync_docs.py --force` and check the topic counts and sizes it prints.
+
+  **Test the live fetch after any upload.** Ask the project one question per not-loaded area (a Configure step, a table or role name, an integration, a Now Assist feature outside AI Control Tower) and check the answer cites a live-fetched path. If Claude's fetch tool refuses the raw URLs it builds from the index, the instructions fall back to a search first; answers still work but take one more step.
 
 The script was tested against a mock copy of the repo structure, not the live repo. Check the first real run's output before uploading it.
 
@@ -133,6 +139,7 @@ These were found while packaging and are not resolved:
 | RFP accuracy-guard file | An RFP accuracy checklist was used alongside the RFP workflow but isn't in the package. Its core rules are folded into the instructions' RFP hard rules. Add the full file if you get it. |
 | Narrative 05 (RCM) | Referenced in `narrative-00` but never written. |
 | AI Control Tower rename | The Australia docs now mostly call the product "Super Intelligence Control Tower", sometimes just "Control Tower". The SKU, the narratives and `AICT_field_reference_VERIFIED.md` say "AI Control Tower". The instructions now say the three names are the same product. Confirm the customer-facing name with product marketing / SSC, then update the narratives, index and instructions to match. |
+| Live fetch from the not-loaded index | Untested in claude.ai. The instructions have Claude build raw GitHub URLs from `servicenow-docs-not-loaded.md` and fetch them directly. Some Claude fetch tools only open URLs that already appeared in the conversation or in search results. If so, the instructions' fallback (search by title first) still works, with one extra step. Run the live-fetch test in section 3 and record the result here. |
 
 ---
 

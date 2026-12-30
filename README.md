@@ -7,7 +7,7 @@ It is self-contained — no skills or plugins to install.
 ## If you're an SC using the project
 
 1. **Join the shared project** (ask the maintainer for access).
-2. **Turn on web search** in your Claude settings. Claude uses it to check ServiceNow's live docs when the project's copy may be out of date.
+2. **Turn on web search** in your Claude settings. The project holds only part of ServiceNow's docs. Claude uses web search to read the rest live — configuration steps, table and role names, integrations, most Now Assist topics — and to check anything that may be out of date. Without it, Claude can't look those up.
 3. **Add your profile.** Open `user-profile-template.md` in the project, fill it in, and paste it into your Claude profile preferences (Settings → Profile). Don't upload it to the project — the project is shared.
 4. *(Optional)* To let Claude Desktop query and update your demo instance, follow `setup-guide-mcp-claude-desktop.md`. The code is in `mcp-server/`.
 
