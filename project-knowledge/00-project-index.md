@@ -81,7 +81,7 @@ Files whose names begin with `servicenow-`. Each states its source and pull date
 | Publication | Covers |
 |---|---|
 | Governance, Risk, and Compliance | IRM / GRC: Policy & Compliance, Risk, Audit, TPRM, BCM, OR, RCM, Privacy, AI Risk & Compliance |
-| Intelligent Experiences | Now Assist, AI Control Tower, AI platform features |
+| Intelligent Experiences | Subset only: AI Control Tower (Super Intelligence Control Tower, including AI Gateway), GRC AI agents, and the publication's landing and overview pages. For other Now Assist and AI platform topics, use the live fetch chain. |
 
 > If a question may depend on something newer than the pull date, or isn't covered, use the live fetch chain.
 

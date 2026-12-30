@@ -7,5 +7,28 @@
   "file_prefix": "servicenow-docs",
   "max_file_mb": 10,
   "exclude_files": ["index.md"],
-  "drop_section_headings": ["Related topics", "Related content", "Parent topic"]
+  "drop_section_headings": ["Related topics", "Related content", "Parent topic"],
+  "filters": {
+    "governance-risk-compliance": {
+      "exclude": [
+        {"breadcrumb": "Reference, *"},
+        {"breadcrumb": "*, Reference, *"},
+        {"breadcrumb": "Integrate, *"},
+        {"breadcrumb": "*, Integrate, *"},
+        {"glob": "*installed*"},
+        {"glob": "*tables-*"}
+      ]
+    },
+    "intelligent-experiences": {
+      "include": [
+        {"breadcrumb": "Super Intelligence Control Tower, Enable AI experiences"},
+        {"breadcrumb": "*, Super Intelligence Control Tower, Enable AI experiences"},
+        {"glob": "aict-*.md"},
+        {"breadcrumb": "Governance, Risk, and Compliance, AI agents library, *"},
+        {"breadcrumb": "*, Governance, Risk, and Compliance, AI agents library, *"},
+        {"breadcrumb": "Enable AI experiences"},
+        {"glob": "ai-products.md"}
+      ]
+    }
+  }
 }

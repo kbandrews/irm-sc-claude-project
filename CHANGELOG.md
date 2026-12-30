@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-30 — Doc sync filters
+
+- `doc-sync` has per-publication `include` / `exclude` filters that match on path glob, `product:` or `breadcrumb:`. A publication without a filter gets every topic.
+- The doc files are now about 9.2 MB in total, down from 15.9 MB:
+  - `governance-risk-compliance` drops its Reference, Integrate and installed-components topics.
+  - `intelligent-experiences` keeps only current Super Intelligence Control Tower (with AI Gateway), the GRC AI agents, and its landing pages.
+- The instructions now say that "AI Control Tower", "Super Intelligence Control Tower" and "Control Tower" are the same product. The rename is logged as an open item.
+- The index describes the Intelligent Experiences doc file as a subset.
+
 ## 2026-12-30 — Handoff package
 
 - Packaged for a new maintainer as a self-contained shared project. No skills or plugins required.
